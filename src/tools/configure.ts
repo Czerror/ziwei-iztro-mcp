@@ -34,14 +34,7 @@ const ConfigureInputSchema = z.object({
 type ConfigureInput = z.infer<typeof ConfigureInputSchema>;
 
 /** 默认配置值 */
-const DEFAULT_CONFIG = {
-  yearDivide: 'normal' as const,
-  horoscopeDivide: 'normal' as const,
-  ageDivide: 'normal' as const,
-  dayDivide: 'forward' as const,
-  algorithm: 'default' as const,
-  useSolarTime: false,
-} as const;
+const DEFAULT_USE_SOLAR_TIME = false;
 
 /**
  * configure Tool — 配置服务器全局参数
@@ -69,7 +62,7 @@ export const configureTool = {
       } = input;
 
       if (reset) {
-        astro.config(DEFAULT_CONFIG);
+        astro.resetConfig();
         const currentConfig = astro.getConfig();
         const result = {
           currentConfig: {
@@ -80,7 +73,7 @@ export const configureTool = {
             ageDivide: currentConfig.ageDivide,
             dayDivide: currentConfig.dayDivide,
             algorithm: currentConfig.algorithm,
-            useSolarTime: DEFAULT_CONFIG.useSolarTime,
+            useSolarTime: DEFAULT_USE_SOLAR_TIME,
           },
           message: '配置已重置为默认值',
         };
@@ -108,7 +101,7 @@ export const configureTool = {
           ageDivide: currentConfig.ageDivide,
           dayDivide: currentConfig.dayDivide,
           algorithm: currentConfig.algorithm,
-          useSolarTime: useSolarTime ?? DEFAULT_CONFIG.useSolarTime,
+          useSolarTime: useSolarTime ?? DEFAULT_USE_SOLAR_TIME,
         },
         message: '配置已更新',
       };
