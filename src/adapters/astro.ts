@@ -75,11 +75,7 @@ export function createAstrolabe(options: AstrolabeOptions): IAstrolabeInstance {
     config: cfg,
   } = options;
 
-  if (cfg) {
-    astro.config(cfg);
-  }
-
-  if (astroType !== 'heaven') {
+  if (cfg || astroType !== 'heaven') {
     return astro.withOptions({
       type: dateType,
       dateStr: date,
