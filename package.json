@@ -1,6 +1,6 @@
 {
   "name": "ziwei-iztro-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "紫微斗数 MCP 服务器 - 星盘生成与查询",
   "type": "module",
   "main": "dist/index.js",
