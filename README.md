@@ -1,4 +1,4 @@
-# ziwei-mcp
+# ziwei-iztro-mcp
 
 基于 MCP（Model Context Protocol）协议的紫微斗数星盘服务器，将 [iztro](https://github.com/archenemy/iztro) 紫微斗数核心计算库封装为可供 AI 客户端直接调用的标准服务。支持 Claude Desktop、Cursor 及任何兼容 MCP 的客户端。
 
@@ -34,7 +34,7 @@
 ### 从 npm 安装（推荐）
 
 ```bash
-npm install -g ziwei-mcp
+npm install -g ziwei-iztro-mcp
 ```
 
 ### 从源码安装
