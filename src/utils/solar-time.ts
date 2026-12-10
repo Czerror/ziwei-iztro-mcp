@@ -239,7 +239,7 @@ export function convertToSolarTime(
     date.getTime() +
     (longitude - BEIJING_REFERENCE_LONGITUDE) * 4 * 60 * 1000;
 
-  // 计算真太阳时：平太阳时 + 均时差
+  // 北京时间转换工具沿用原有的均时差加法，以兼容既有输出。
   const apparentSolarTime = new Date(
     localMeanTime + equationOfTime * 60 * 1000,
   );

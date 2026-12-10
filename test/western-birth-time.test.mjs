@@ -38,6 +38,16 @@ for (const useSolarTime of [undefined, false, true]) {
   });
 }
 
+test('solar reference follows the local calendar at the international date line', async () => {
+  const noon = { ...localBirth, hour: 12, minute: 0, useSolarTime: true };
+  for (const longitude of [-180, 180]) {
+    const { birth } = await call(getWesternAstrolabeTool, { ...noon, latitude: -16.8, longitude, timezone: 12 });
+    assert.equal(birth.trueSolarDateTime, '2000-01-01 11:56');
+  }
+  const { birth } = await call(getWesternAstrolabeTool, { ...noon, latitude: 1.87, longitude: -157.4, timezone: 14 });
+  assert.equal(birth.trueSolarDateTime, '2000-01-01 11:27');
+});
+
 test('western transit uses the same natal chart when solar time is requested', async () => {
   const target = { targetYear: 2001, targetMonth: 1, targetDay: 1 };
   const standard = await call(getWesternScopeTool, { ...localBirth, ...target });
