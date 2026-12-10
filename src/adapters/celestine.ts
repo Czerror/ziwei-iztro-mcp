@@ -24,7 +24,7 @@ import {
   type ProgressionBirthData,
   type Transit,
 } from 'celestine';
-import { convertToSolarTime } from '../utils/solar-time.js';
+import { calculateEquationOfTime } from '../utils/solar-time.js';
 import type {
   WesternAstrolabeOptions,
   WesternScopeOptions,
@@ -275,6 +275,15 @@ function formatDateTime(birth: DateTimeInfo): string {
   return `${birth.year}-${String(birth.month).padStart(2, '0')}-${String(birth.day).padStart(2, '0')} ${String(birth.hour).padStart(2, '0')}:${String(birth.minute).padStart(2, '0')}`;
 }
 
+function formatTrueSolarTime(julianDayUT: number, longitude: number, timezone: number): string {
+  // 日期变更线两侧的等价经度应使用最接近当地钟表时间的太阳日。
+  const longitudeMinutes = longitude * 4;
+  const dayOffset = Math.round((timezone * 60 - longitudeMinutes) / time.MINUTES_PER_DAY);
+  // 本项目的均时差函数返回平太阳时减真太阳时，单位为分钟。
+  const offsetMinutes = longitudeMinutes - calculateEquationOfTime(julianDayUT);
+  return formatDateTime(time.fromJulianDate(julianDayUT + dayOffset + offsetMinutes / time.MINUTES_PER_DAY));
+}
+
 // ============================================================================
 // 数据映射函数
 // ============================================================================
@@ -503,11 +512,12 @@ function formatPlanetPosition(planet: Pick<ChartPlanet, 'signName' | 'degree' | 
  * @returns 完整的西方占星本命星盘数据
  */
 export function generateWesternAstrolabe(input: WesternAstrolabeOptions): WesternAstrolabeData {
+  const timezone = input.timezone ?? 8;
   validateSolarDate(input.year, input.month, input.day);
   validateTimePart(input.hour, input.minute);
   validateCoordinate(input.latitude, '纬度', -90, 90);
   validateCoordinate(input.longitude, '经度', -180, 180);
-  validateCoordinate(input.timezone ?? 8, '时区', -12, 14);
+  validateCoordinate(timezone, '时区', -12, 14);
 
   const standardBirth: DateTimeInfo = {
     year: input.year,
@@ -517,37 +527,11 @@ export function generateWesternAstrolabe(input: WesternAstrolabeOptions): Wester
     minute: input.minute,
   };
 
-  const birthDate = new Date(input.year, input.month - 1, input.day, input.hour, input.minute);
-  let solarDate: Date;
-  if (input.longitude != null && input.latitude != null) {
-    try {
-      solarDate = convertToSolarTime(birthDate, input.longitude, input.latitude ?? 0, true);
-    } catch {
-      solarDate = new Date(birthDate.getTime());
-    }
-  } else {
-    solarDate = new Date(birthDate.getTime());
-  }
-  const isSolarTimeCalibrated = solarDate.getTime() !== birthDate.getTime();
-  const birth: DateTimeInfo = isSolarTimeCalibrated
-    ? {
-        year: solarDate.getFullYear(),
-        month: solarDate.getMonth() + 1,
-        day: solarDate.getDate(),
-        hour: solarDate.getHours(),
-        minute: solarDate.getMinutes(),
-      }
-    : standardBirth;
-
   const chart = calculateChart(
     {
-      year: birth.year,
-      month: birth.month,
-      day: birth.day,
-      hour: birth.hour,
-      minute: birth.minute,
+      ...standardBirth,
       second: 0,
-      timezone: input.timezone ?? 8,
+      timezone,
       latitude: input.latitude,
       longitude: input.longitude,
     },
@@ -569,21 +553,22 @@ export function generateWesternAstrolabe(input: WesternAstrolabeOptions): Wester
     },
   );
 
-  const formattedSolarTime = isSolarTimeCalibrated
-    ? formatDateTime(birth)
+  const civilDateTime = formatDateTime(standardBirth);
+  const formattedSolarTime = input.useSolarTime
+    ? formatTrueSolarTime(chart.calculated.julianDate, input.longitude, timezone)
     : undefined;
 
   const birthInfo: WesternBirthInfo = {
     name: input.name?.trim() || '未命名',
     gender: input.gender ?? '',
-    dateTime: formatDateTime(birth),
+    dateTime: civilDateTime,
     location: input.locationName?.trim()
       ? `${input.locationName.trim()}（${input.latitude.toFixed(4)}, ${input.longitude.toFixed(4)}）`
       : `${input.latitude.toFixed(4)}, ${input.longitude.toFixed(4)}`,
-    timezone: input.timezone ?? 8,
-    standardDateTime: formatDateTime(standardBirth),
+    timezone,
+    standardDateTime: civilDateTime,
     trueSolarDateTime: formattedSolarTime,
-    isTrueSolarTime: isSolarTimeCalibrated,
+    isTrueSolarTime: formattedSolarTime !== undefined,
     solar_time: formattedSolarTime,
   };
 
@@ -822,6 +807,7 @@ function buildNatalSummary(data: WesternAstrolabeData): WesternNatalSummary {
 
   return {
     dateTime: data.birth.dateTime,
+    trueSolarDateTime: data.birth.trueSolarDateTime,
     location: data.birth.location,
     planets: planetSummary,
     angles: angleSummary,
