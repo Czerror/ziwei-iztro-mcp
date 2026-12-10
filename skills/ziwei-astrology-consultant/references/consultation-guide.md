@@ -11,11 +11,11 @@
 | 用户问什么 | 工具选择 |
 |-----------|----------|
 | "看看我的命" / "分析一下" | `get_astrolabe` + `getBaziDetail` + `get_patterns` |
-| "感情/婚姻怎么样" | + `analyze_palace(palace='夫妻')` + `get_star_in_palace` |
-| "事业/工作/跳槽" | + `analyze_palace(palace='官禄')` + `analyze_palace(palace='财帛')` |
+| "感情/婚姻怎么样" | 查夫妻宫的 `get_palace_info`；有对应主星时查 `get_star_in_palace` |
+| "事业/工作/跳槽" | 用 `get_palace_info` 查官禄和财帛；涉及飞化时再用 `analyze_palace` 查具体四化 |
 | "今年/明年运势" | + `get_horoscope(targetDate='YYYY-M-D')`（传当年内日期；不传默认当天） |
 | "和TA合不合适" | + 先获取双方 `reconstructionKey`，再 `get_synastry` |
-| "健康/身体" | + `analyze_palace(palace='疾厄')` + 八字五行偏枯分析 |
+| "健康/身体" | 查疾厄宫的 `get_palace_info`；涉及八字时补充五行解读 |
 | "我是什么格局" | + `get_patterns(reconstructionKey)` |
 | "什么时候能结婚" | + `get_horoscope` + `get_star_in_palace` + 运限夫妻宫触发 |
 | "适合做什么工作" | + 命宫主星 + 官禄宫 + 八字十神 + MC/第十宫 |

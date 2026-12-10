@@ -21,7 +21,7 @@
 | `configure` | 用户指定的配置字段，或 `reset: true` | 配置作用于该服务进程的后续调用。排盘异常先核对输入和错误；仅在用户明确要求更改配置或恢复默认值时执行相应操作。 |
 | `convert_solar_time` | `time`、`date`、`longitude` | 独立换算以北京时间为输入；已知具体钟点且需转换时显式传 `useSolarTime: true`。默认关闭，只给时辰名时跳过校正。其输出单列来源。 |
 
-紫微盘如需按北京时间校正时辰，在 `get_astrolabe` 中同时提供 `longitude` 和 `useSolarTime: true`。若发生跨时辰，按返回的 `solarTime` 和 `comparisonNote` 说明差异。原盘与校正盘分别使用响应中对应的重建 key。
+紫微盘如需按北京时间校正时辰，先确认对应的公历日期和北京时间，再以 `dateType: "solar"`、`longitude` 和 `useSolarTime: true` 调用。农历资料须先核实对应公历日。核对 `solarTime.apparentSolarTime` 的日期：若已跨日，工具只调整时辰索引，须按核实后的公历日期和时辰另排，并关闭再次校正。同日跨时辰时，按返回的 `comparisonNote` 区分原盘与校正盘，各自保留对应的重建 key。
 
 ## 2.2 西方占星工具
 
@@ -43,6 +43,8 @@
 | `getBaziDetail` | `gender`，加 `solarDatetime` 或 `lunarDatetime`，二选一 | 公历传带当地 UTC 偏移的 ISO 时间，如 `2000-01-01T12:00:00-05:00`；该服务转为东八区排盘，海外出生须核对返回的阳历日期和时辰。农历按服务格式传年月日及时间。`eightCharProviderSect` 默认 2（23 点日干支属当天），1 表示属次日。 |
 | `getChineseCalendar` | 可选 `solarDatetime` | 指定日期时传带 UTC 偏移的公历时间，省略时查当天。 |
 | `getSolarTimes` | `bazi` | 以空格分隔年、月、日、时四柱，反查候选公历时间。 |
+
+八字服务的农历输入没有独立闰月字段，部分日期还可能在解析时被自动归入次月。遇到闰月或月末，先核实对应公历日，改用带偏移的 `solarDatetime`，并核对返回的农历月、日和时柱。无法确认日期对应关系时说明缺项。
 
 ## 2.4 知识资源
 
@@ -71,10 +73,10 @@
 
 ## 3.1 首次排盘
 
-1. 确认问题、历法、出生日期、性别和钟表时间。西方盘另需出生地坐标和当时 UTC 偏移。
+1. 按所选体系收集资料。紫微、八字确认历法、出生日期、时辰和性别；西方盘使用当地公历日期、钟表时间、出生地坐标和当时 UTC 偏移。
 2. 综合咨询先调 `get_astrolabe`，保留完整 `reconstructionKey`，再按八字工具的参数约定调 `getBaziDetail`。用户只要求某一体系时，仅采集该体系所需资料。
-3. 用 key 调 `get_patterns`、`get_palace_info` 和 `get_surrounded_palaces`。从 `palaces` 中找 `isBodyPalace: true` 的宫名，命身同宫只需查一次。重点宫有支持的主星和宫型时，再用 `get_star_in_palace` 查断语。
-4. 用 `get_horoscope` 读取目标日期的运限。查具体流时时指定**目标** `timeIndex`。西方视角按需补本命盘；须分析行运时再传目标日期。
+3. 涉及紫微命盘时，用 key 调 `get_patterns`、`get_palace_info` 和 `get_surrounded_palaces`。从 `palaces` 中找 `isBodyPalace: true` 的宫名，命身同宫只需查一次。重点宫有支持的主星和宫型时，再用 `get_star_in_palace` 查断语。
+4. 需要运限时按体系取数。紫微用 `get_horoscope`，查具体流时时指定**目标** `timeIndex`。西方本命盘用 `get_western_astrolabe`，分析行运时再用 `get_western_scope` 传目标日期。
 
 ## 3.2 重建与宫位索引
 
@@ -82,7 +84,7 @@
 
 ## 3.3 紫微时辰与缺失信息
 
-`get_astrolabe` 优先读取 `time`，其次是 `hour`，最后才是 `timeIndex`。00 点按 0 处理，01:00–02:59 对应丑时 1，之后每两小时递增，21:00–22:59 对应亥时 11。传 23 点的 `time` 或 `hour` 也会得到 0。若用户明确选择晚子时口径，单独传 `timeIndex: 12`，省略 `time` 和 `hour`。保留用户原报时间，并核对返回 key 中的索引。
+`get_astrolabe` 优先读取 `time`，其次是 `hour`，最后才是 `timeIndex`。00 点按 0 处理，01:00–02:59 对应丑时 1，之后每两小时递增，21:00–22:59 对应亥时 11。传 23 点的 `time` 或 `hour` 也会得到 0。若用户明确选择晚子时口径，按核实后的日期单独传 `timeIndex: 12`，省略 `time` 和 `hour`，保持 `useSolarTime: false`，避免重新换算到 0。保留用户原报时间，核对 key 中的索引。当天或次日的划分另受 `dayDivide` 配置影响。
 
 - **缺时辰**：先请用户补充。仍未知时，注明哪些判断依赖时辰。若用户同意按假设时辰示例排盘，明确标出假设。
 - **只知时辰范围**：紫微可按已知时辰排；西方上升和宫头对分钟敏感，保留时段及其不确定性。
