@@ -19,7 +19,7 @@
 | `get_zodiac` | `date` | 按公历生日查生肖。 |
 | `get_sign` | `dateType`、`date` | 按公历或农历日期查星座。 |
 | `configure` | 用户指定的配置字段，或 `reset: true` | 配置作用于该服务进程的后续调用。排盘异常先核对输入和错误；仅在用户明确要求更改配置或恢复默认值时执行相应操作。 |
-| `convert_solar_time` | `time`、`date`、`longitude` | 独立换算以北京时间为输入；已知具体钟点且需转换时显式传 `useSolarTime: true`。默认关闭，只给时辰名时跳过校正。其输出单列来源。 |
+| `convert_solar_time` | `time`、`date`、`longitude` | 独立换算以北京时间为输入，需转换具体钟点时传 `useSolarTime: true`。默认关闭，只给时辰名时跳过校正。显示字段 `resultFormatted` 使用服务进程时区；跨时区或跨日时结合完整 ISO 字段 `result` 与输入日期核对。单列该工具的读数，西方盘的参考值从西方盘自身读取。 |
 
 紫微盘如需按北京时间校正时辰，先确认对应的公历日期和北京时间，再以 `dateType: "solar"`、`longitude` 和 `useSolarTime: true` 调用。农历资料须先核实对应公历日。核对 `solarTime.apparentSolarTime` 的日期：若已跨日，工具只调整时辰索引，须按核实后的公历日期和时辰另排，并关闭再次校正。同日跨时辰时，按返回的 `comparisonNote` 区分原盘与校正盘，各自保留对应的重建 key。
 
@@ -32,7 +32,7 @@
 
 西方盘始终按当地钟表时间和时区计算。省略 `useSolarTime` 或传 `false` 时，使用 `birth.dateTime` 或 `natalSummary.dateTime`。显式传 `true` 只额外提供 `trueSolarDateTime` 参考值，本命盘的 `birth.isTrueSolarTime` 表示附带该参考值。三种取值的星体、四轴和宫位一致。直接传入原始钟表读数；重复使用换算后的时间会移动出生瞬间。
 
-普通行运的相位和落宫按目标日期正午计算。`targetHour`、`targetMinute` 可改变 `anchorDateTime` 标签，不能据此做小时级行运判断。`solar_return` 返回功能限制，日返盘缺失时标为未排。
+普通行运的相位和落宫取目标日期 12:00，沿用出生参数里的 UTC 偏移。目标日若采用不同的夏令时，应注明两者的时差，保留原始出生偏移。`targetHour`、`targetMinute` 可改变 `anchorDateTime` 标签，不能据此做小时级行运判断。`solar_return` 返回功能限制，日返盘缺失时标为未排。
 
 ## 2.3 八字工具
 
@@ -77,6 +77,8 @@
 2. 综合咨询先调 `get_astrolabe`，保留完整 `reconstructionKey`，再按八字工具的参数约定调 `getBaziDetail`。用户只要求某一体系时，仅采集该体系所需资料。
 3. 涉及紫微命盘时，用 key 调 `get_patterns`、`get_palace_info` 和 `get_surrounded_palaces`。从 `palaces` 中找 `isBodyPalace: true` 的宫名，命身同宫只需查一次。重点宫有支持的主星和宫型时，再用 `get_star_in_palace` 查断语。
 4. 需要运限时按体系取数。紫微用 `get_horoscope`，查具体流时时指定**目标** `timeIndex`。西方本命盘用 `get_western_astrolabe`，分析行运时再用 `get_western_scope` 传目标日期。
+
+查询紫微流年时，指定日期的问题直接用该公历日；整年问题按当前 `horoscopeDivide` 的年界选择代表日期。核对返回的 `yearly.heavenlyStem` 和 `yearly.earthlyBranch` 再引用该流年。
 
 ## 3.2 重建与宫位索引
 
