@@ -49,6 +49,12 @@ npm link
 
 全局安装后，可通过 `ziwei-mcp` 命令直接启动。
 
+### 安装命理咨询技能
+
+包内的 [ziwei-astrology-consultant](skills/ziwei-astrology-consultant/SKILL.md) 提供紫微、八字和西方占星的咨询流程。全局安装后，运行 `npm root -g` 找到全局模块目录，再打开其下的 `ziwei-iztro-mcp/skills/`。本地安装时在 `node_modules/ziwei-iztro-mcp/skills/` 下查找。将整个 `ziwei-astrology-consultant` 文件夹复制到宿主支持的技能目录，保留其中的 `SKILL.md`、`references/` 和 `agents/`。
+
+在宿主中连接本项目 MCP 即可使用紫微和西方排盘；需要八字排盘时另行连接 Bazi MCP。技能根据宿主暴露的工具名称和输入参数调用服务。
+
 ---
 
 ## MCP 配置

@@ -34,7 +34,8 @@
     "model-context-protocol"
   ],
   "files": [
-    "dist/**/*"
+    "dist/**/*",
+    "skills/ziwei-astrology-consultant/"
   ],
   "repository": {
     "type": "git",
