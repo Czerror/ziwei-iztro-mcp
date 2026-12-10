@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createRequire } from 'node:module';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 
@@ -20,6 +21,8 @@ import { getWesternAstrolabeTool } from './tools/get-western-astrolabe.js';
 import { getWesternScopeTool } from './tools/get-western-scope.js';
 import { RESOURCES } from './resources/index.js';
 import { toJSON } from './utils/format.js';
+
+const { version: packageVersion } = createRequire(import.meta.url)('../package.json') as { version: string };
 
 /** 所有 Tool 定义 */
 const ALL_TOOLS = [
@@ -49,7 +52,7 @@ const ALL_TOOLS = [
 function createServer(): McpServer {
   const server = new McpServer({
     name: 'ziwei-mcp',
-    version: '0.1.0',
+    version: packageVersion,
   });
 
   for (const tool of ALL_TOOLS) {
@@ -96,7 +99,7 @@ async function main(): Promise<void> {
   const transport = new StdioServerTransport();
 
   await server.connect(transport);
-  console.error('ziwei-mcp 已启动 (v0.1.0)');
+  console.error(`ziwei-mcp 已启动 (v${packageVersion})`);
 }
 
 main().catch((error: unknown) => {
