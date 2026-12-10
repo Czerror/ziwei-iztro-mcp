@@ -47,7 +47,7 @@ npm run build
 npm link
 ```
 
-全局安装后，可通过 `ziwei-mcp` 命令直接启动。
+全局安装后，可通过 `ziwei-mcp` 命令直接启动。启动日志和 MCP 初始化响应中的 `serverInfo.version` 均显示当前安装的 npm 包版本。
 
 ### 安装命理咨询技能
 
