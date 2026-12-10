@@ -25,8 +25,8 @@ export const WesternAstrolabeOptionsSchema = z.object({
   longitude: z.number().min(-180).max(180)
     .describe('出生地经度（东经为正）。AI 应根据用户提供的城市名自行推断。'),
   useSolarTime: z.boolean().optional().default(false)
-    .describe('是否启用真太阳时校准。默认false。当用户明确要求真太阳时校准时设为true'),
-  timezone: z.number().min(-12).max(14).default(8).describe('时区偏移，例如中国大陆为 8'),
+    .describe('是否额外返回出生地真太阳时，默认 false。星盘始终按当地钟表时间和时区计算。'),
+  timezone: z.number().min(-12).max(14).default(8).describe('出生时当地钟表时间相对 UTC 的小时偏移，含当时的夏令时，默认 8'),
   locationName: z.string().optional().describe('出生地点名称（仅供参考）'),
   houseSystem: z.string().optional().default('P').describe('宫位系统，默认 P=Placidus'),
   language: z.enum(['zh-CN', 'en-US']).optional().default('zh-CN').describe('输出语言，默认 zh-CN'),
@@ -108,7 +108,7 @@ export interface WesternBirthInfo {
   standardDateTime?: string;
   /** 真太阳时字符串 */
   trueSolarDateTime?: string;
-  /** 是否使用了真太阳时 */
+  /** 是否附带真太阳时参考值 */
   isTrueSolarTime?: boolean;
   /** 真太阳时校准时间字符串（Meeus 算法） */
   solar_time?: string;
@@ -206,6 +206,8 @@ export interface WesternScopeData {
 export interface WesternNatalSummary {
   /** 出生日期时间 */
   dateTime: string;
+  /** 启用 useSolarTime 时附带的出生地真太阳时 */
+  trueSolarDateTime?: string;
   /** 出生地点 */
   location: string;
   /** 行星摘要（行星名→星座+宫位） */

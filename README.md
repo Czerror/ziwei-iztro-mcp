@@ -88,7 +88,7 @@ ziwei-mcp
 
 ## 可用工具
 
-共 **14 个** MCP Tool：
+共 **16 个** MCP Tool：
 
 ### 星盘与运限
 
@@ -96,6 +96,8 @@ ziwei-mcp
 |------|------|---------|
 | [`get_astrolabe`](#get_astrolabe) | 创建紫微斗数星盘，支持公历/农历，自动校正真太阳时 | `dateType`, `date`, `timeIndex`, `gender` |
 | [`get_horoscope`](#get_horoscope) | 获取指定日期的六层运限数据 | `reconstructionKey`, `targetDate?`, `timeIndex?` |
+| [`get_western_astrolabe`](#get_western_astrolabe) | 按出生地钟表时间生成西方本命盘 | 出生日期、时间、经纬度、`timezone?`、`useSolarTime?` |
+| [`get_western_scope`](#get_western_scope) | 基于同一出生瞬间计算西方行运 | 本命盘出生参数、目标日期 |
 
 ### 宫位分析
 
@@ -135,6 +137,16 @@ ziwei-mcp
 | [`convert_solar_time`](#convert_solar_time) | 将北京时间转换为真太阳时（Jean Meeus 算法） | `beijingTime`, `longitude`, `latitude?` |
 
 ---
+
+### `get_western_astrolabe`
+
+传入出生地的公历年、月、日（`year`、`month`、`day`）、当地钟表时间（`hour`、`minute`）和经纬度（`longitude`、`latitude`）。`timezone` 为出生时当地相对 UTC 的小时偏移，包含当时的夏令时，默认值为 `8`。例如，尼泊尔使用 `5.75`，纽约夏令时使用 `-4`。
+
+`birth.dateTime` 和 `birth.standardDateTime` 均返回输入的当地钟表时间。显式传 `useSolarTime: true` 时，`birth.trueSolarDateTime` 和 `birth.solar_time` 额外返回出生地真太阳时，`birth.isTrueSolarTime` 表示已附带该参考值。省略开关或传 `false` 时，标志为 `false`，两个参考时间字段省略。三种取值的行星、四轴和宫位相同。
+
+### `get_western_scope`
+
+使用相同的出生参数，另传 `targetYear`、`targetMonth` 和 `targetDay` 指定目标日期。`natalSummary.dateTime` 显示本命盘的当地钟表时间，显式传 `useSolarTime: true` 时另附 `natalSummary.trueSolarDateTime`。
 
 ### `get_astrolabe`
 
@@ -386,7 +398,7 @@ ziwei-mcp
 ziwei-iztro-mcp/
 ├── src/
 │   ├── index.ts                  # MCP 服务器主入口
-│   ├── tools/                    # MCP Tool 定义（14 个）
+│   ├── tools/                    # MCP Tool 定义（16 个）
 │   │   ├── get-astrolabe.ts      # 星盘创建
 │   │   ├── get-horoscope.ts      # 运限查询
 │   │   ├── get-palace-info.ts    # 宫位信息

@@ -150,7 +150,7 @@ export function calculateJulianDay(date: Date): number {
  * 算法保留完整的天文学计算逻辑，不做简化。
  *
  * @param julianDay 儒略日数值
- * @returns 均时差，单位为分钟（正值表示真太阳时超前平太阳时）
+ * @returns 平太阳时减真太阳时，单位为分钟（正值表示平太阳时超前）
  */
 export function calculateEquationOfTime(julianDay: number): number {
   // 儒略世纪数（自 J2000.0 起算）
